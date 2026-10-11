@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_partners"
-version = "0.3.1"
+version = "0.4.0"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
@@ -37,7 +37,7 @@ archetype = "full"
 
 [tool.splent.contract.provides]
 routes     = ["/admin/partners", "/admin/partners/<int:id>/delete", "/admin/partners/<int:id>/edit", "/admin/partners/new", "/partners"]
-blueprints = []
+blueprints = ["partners_bp"]
 models     = ["Partner"]
 commands   = ["hello"]
 hooks      = ["home.section", "layout.authenticated_sidebar"]
@@ -45,6 +45,9 @@ services   = ["PartnersService"]
 signals    = []
 translations = []
 docker     = []
+
+[tool.splent.contract.provides.commands_help]
+hello = { usage = "", help = "Example command \u2014 replace with your own." }
 
 [tool.splent.contract.requires]
 features = ["media"]
@@ -56,4 +59,4 @@ services  = ["PartnersService"]
 templates = ["partners/admin/form.html", "partners/admin/list.html", "partners/index.html", "partners/strip.html"]
 models    = ["Partner"]
 hooks     = ["home.section", "layout.authenticated_sidebar"]
-routes    = false
+routes    = true
