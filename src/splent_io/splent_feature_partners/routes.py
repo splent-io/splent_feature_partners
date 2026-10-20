@@ -5,10 +5,13 @@ from flask import (
     request,
     url_for,
 )
-from flask_login import login_required
 
 from splent_io.splent_feature_partners import partners_bp
+from splent_framework.decorators.decorators import role_required
 from splent_framework.services.service_locator import service_proxy
+
+# Only the panel's accounts manage this content (as in settings and theme).
+PANEL_ROLES = ("admin",)
 
 partners_service = service_proxy("PartnersService")
 
@@ -41,7 +44,7 @@ def _form_to_data(form):
 
 
 @partners_bp.route("/admin/partners", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_index():
     return render_template(
         "partners/admin/list.html",
@@ -50,7 +53,7 @@ def admin_index():
 
 
 @partners_bp.route("/admin/partners/new", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_new():
     if request.method == "POST":
         data = _form_to_data(request.form)
@@ -64,7 +67,7 @@ def admin_new():
 
 
 @partners_bp.route("/admin/partners/<int:id>/edit", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_edit(id):
     partner = partners_service.get(id)
     if partner is None:
@@ -83,7 +86,7 @@ def admin_edit(id):
 
 
 @partners_bp.route("/admin/partners/<int:id>/delete", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_delete(id):
     partner = partners_service.get(id)
     if partner is None:

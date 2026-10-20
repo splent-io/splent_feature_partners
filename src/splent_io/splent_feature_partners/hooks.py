@@ -13,7 +13,9 @@ grayscale) via the admin-editable settings read by get_config("partners").
 from flask import render_template, request, url_for
 from markupsafe import Markup
 
+from splent_framework.decorators.decorators import has_role
 from splent_framework.hooks.template_hooks import register_template_hook
+from splent_io.splent_feature_partners.routes import PANEL_ROLES
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.settings.settings_schema import get_config
 
@@ -39,6 +41,8 @@ def partners_section():
 
 def partners_admin_link():
     """Sidebar entry for the partners manager (the WP-plugin pattern)."""
+    if not has_role(*PANEL_ROLES):
+        return ""
     active = (
         "active"
         if request.endpoint and request.endpoint.startswith("partners.admin")
