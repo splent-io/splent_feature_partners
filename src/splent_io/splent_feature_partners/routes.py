@@ -9,10 +9,11 @@ from flask import (
 from splent_io.splent_feature_partners import partners_bp
 from splent_framework.decorators.decorators import role_required
 from splent_framework.rich_text import is_safe_url
+from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.service_locator import service_proxy
+from splent_framework.utils.form_helpers import form_int
+from flask_babel import gettext as _
 
-# Only the panel's accounts manage this content (as in settings and theme).
-PANEL_ROLES = ("admin",)
 
 # The link goes into the href of the public strip, so a javascript: or
 # data: address would run in the browser of whoever clicks a logo.
@@ -41,12 +42,12 @@ def _images():
 
 
 def _form_to_data(form):
-    media_id = (form.get("media_id") or "").strip()
+    media_id = form_int(form, "media_id", default=None)
     return {
-        "media_id": int(media_id) if media_id else None,
+        "media_id": media_id,
         "name": (form.get("name") or "").strip(),
         "link": (form.get("link") or "").strip(),
-        "order": int(form.get("order") or 0),
+        "order": form_int(form, "order"),
         "active": bool(form.get("active")),
     }
 
@@ -66,7 +67,7 @@ def admin_new():
     if request.method == "POST":
         data = _form_to_data(request.form)
         if not data["name"] and not data["media_id"]:
-            flash("Give the partner a name or a logo.", "danger")
+            flash(_("Give the partner a name or a logo."), "danger")
             return redirect(url_for("partners.admin_new"))
         if not is_safe_url(data["link"] or None):
             flash(BAD_LINK, "danger")
@@ -88,7 +89,7 @@ def admin_edit(id):
     if request.method == "POST":
         data = _form_to_data(request.form)
         if not data["name"] and not data["media_id"]:
-            flash("Give the partner a name or a logo.", "danger")
+            flash(_("Give the partner a name or a logo."), "danger")
             return redirect(url_for("partners.admin_edit", id=id))
         if not is_safe_url(data["link"] or None):
             flash(BAD_LINK, "danger")

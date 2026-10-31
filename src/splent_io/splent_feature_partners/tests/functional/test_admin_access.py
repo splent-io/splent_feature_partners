@@ -85,3 +85,20 @@ def test_a_stored_bad_link_points_nowhere(test_client):
             cfg={"title": ""},
         )
     assert "javascript:" not in html
+
+
+def test_numbers_that_are_not_numbers_take_their_defaults(test_client):
+    """A position typed as "2a" or a logo id that is not one answered a 500."""
+    _sign_in(test_client, "admin-order@example.com", "admin")
+
+    response = test_client.post(
+        "/admin/partners/new",
+        data={"name": "Typo", "order": "2a", "media_id": "x", "active": "1"},
+    )
+
+    assert response.status_code in (200, 302)
+    with test_client.application.app_context():
+        from splent_io.splent_feature_partners.models import Partner
+
+        partner = Partner.query.filter_by(name="Typo").one()
+        assert (partner.order, partner.media_id) == (0, None)
