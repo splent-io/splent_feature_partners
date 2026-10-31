@@ -8,10 +8,18 @@ from flask import (
 
 from splent_io.splent_feature_partners import partners_bp
 from splent_framework.decorators.decorators import role_required
+from splent_framework.rich_text import is_safe_url
 from splent_framework.services.service_locator import service_proxy
 
 # Only the panel's accounts manage this content (as in settings and theme).
 PANEL_ROLES = ("admin",)
+
+# The link goes into the href of the public strip, so a javascript: or
+# data: address would run in the browser of whoever clicks a logo.
+BAD_LINK = (
+    "The link address must start with http://, https:// or mailto:, "
+    "or be a path on this site."
+)
 
 partners_service = service_proxy("PartnersService")
 
@@ -60,6 +68,9 @@ def admin_new():
         if not data["name"] and not data["media_id"]:
             flash("Give the partner a name or a logo.", "danger")
             return redirect(url_for("partners.admin_new"))
+        if not is_safe_url(data["link"] or None):
+            flash(BAD_LINK, "danger")
+            return redirect(url_for("partners.admin_new"))
         partner = partners_service.create(**data)
         flash(f"Added {partner.name or 'partner'}.", "success")
         return redirect(url_for("partners.admin_index"))
@@ -78,6 +89,9 @@ def admin_edit(id):
         data = _form_to_data(request.form)
         if not data["name"] and not data["media_id"]:
             flash("Give the partner a name or a logo.", "danger")
+            return redirect(url_for("partners.admin_edit", id=id))
+        if not is_safe_url(data["link"] or None):
+            flash(BAD_LINK, "danger")
             return redirect(url_for("partners.admin_edit", id=id))
         partners_service.update(partner, **data)
         flash(f"Updated {partner.name or 'partner'}.", "success")

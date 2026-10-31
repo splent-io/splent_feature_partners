@@ -48,3 +48,40 @@ def test_the_sidebar_link_is_only_for_admins(test_client):
 
         login_user(db.session.get(User, user_id))
         assert partners_admin_link() == ""
+
+
+def test_a_link_that_would_run_script_is_refused(test_client):
+    """The link goes into the public strip's href, so javascript: would run
+    in the browser of whoever clicks the logo."""
+    _sign_in(test_client, "admin-links@example.com", "admin")
+
+    response = test_client.post(
+        "/admin/partners/new",
+        data={"name": "Trap", "link": "javascript:alert(1)", "active": "1"},
+        follow_redirects=True,
+    )
+
+    assert b"The link address must start with" in response.data
+    with test_client.application.app_context():
+        from splent_io.splent_feature_partners.models import Partner
+
+        assert Partner.query.filter_by(name="Trap").count() == 0
+
+
+def test_a_stored_bad_link_points_nowhere(test_client):
+    """One stored before the form checked it is drawn without its href."""
+    with test_client.application.test_request_context():
+        from flask import render_template
+
+        html = render_template(
+            "partners/strip.html",
+            partners=[
+                type(
+                    "P",
+                    (),
+                    {"name": "Old", "link": "javascript:alert(1)", "logo_url": None},
+                )()
+            ],
+            cfg={"title": ""},
+        )
+    assert "javascript:" not in html

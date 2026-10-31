@@ -41,7 +41,7 @@
                     </td>
                     <td>
                         <strong>{{ p.name or '(unnamed)' }}</strong>
-                        {% if p.link %}<div class="text-muted small"><a href="{{ p.link }}" target="_blank" rel="noopener">{{ p.link }}</a></div>{% endif %}
+                        {% if p.link %}<div class="text-muted small">{% if p.link | safe_url %}<a href="{{ p.link }}" target="_blank" rel="noopener">{{ p.link }}</a>{% else %}{{ p.link }}{% endif %}</div>{% endif %}
                     </td>
                     <td class="text-center">
                         {% if p.active %}

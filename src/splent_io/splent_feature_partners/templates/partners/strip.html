@@ -11,8 +11,9 @@
         {% endif %}
         <div class="partners-strip__row">
             {% for p in partners %}
-            {% set tag = 'a' if p.link else 'span' %}
-            <{{ tag }} class="partners-strip__item{{ '' if p.logo_url else ' partners-strip__item--wordmark' }}"{% if p.link %} href="{{ p.link }}" target="_blank" rel="noopener"{% endif %} title="{{ p.name }}">
+            {% set link = p.link | safe_url %}
+            {% set tag = 'a' if link else 'span' %}
+            <{{ tag }} class="partners-strip__item{{ '' if p.logo_url else ' partners-strip__item--wordmark' }}"{% if link %} href="{{ link }}" target="_blank" rel="noopener"{% endif %} title="{{ p.name }}">
                 {% if p.logo_url %}
                 <img class="partners-strip__logo" src="{{ p.logo_url }}" alt="{{ p.name }}" loading="lazy">
                 {% else %}
