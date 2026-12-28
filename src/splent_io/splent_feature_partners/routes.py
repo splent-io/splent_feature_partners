@@ -24,6 +24,8 @@ BAD_LINK = (
 
 partners_service = service_proxy("PartnersService")
 
+admin = partners_bp.group("/admin/partners", role_required(*PANEL_ROLES))
+
 
 # =====================================================================
 # PUBLIC
@@ -52,8 +54,7 @@ def _form_to_data(form):
     }
 
 
-@partners_bp.route("/admin/partners", methods=["GET"])
-@role_required(*PANEL_ROLES)
+@admin.get("")
 def admin_index():
     return render_template(
         "partners/admin/list.html",
@@ -61,8 +62,7 @@ def admin_index():
     )
 
 
-@partners_bp.route("/admin/partners/new", methods=["GET", "POST"])
-@role_required(*PANEL_ROLES)
+@admin.route("/new", methods=["GET", "POST"])
 def admin_new():
     if request.method == "POST":
         data = _form_to_data(request.form)
@@ -78,8 +78,7 @@ def admin_new():
     return render_template("partners/admin/form.html", partner=None, media=_images())
 
 
-@partners_bp.route("/admin/partners/<int:id>/edit", methods=["GET", "POST"])
-@role_required(*PANEL_ROLES)
+@admin.route("/<int:id>/edit", methods=["GET", "POST"])
 def admin_edit(id):
     partner = partners_service.get(id)
     if partner is None:
@@ -100,8 +99,7 @@ def admin_edit(id):
     return render_template("partners/admin/form.html", partner=partner, media=_images())
 
 
-@partners_bp.route("/admin/partners/<int:id>/delete", methods=["POST"])
-@role_required(*PANEL_ROLES)
+@admin.post("/<int:id>/delete")
 def admin_delete(id):
     partner = partners_service.get(id)
     if partner is None:

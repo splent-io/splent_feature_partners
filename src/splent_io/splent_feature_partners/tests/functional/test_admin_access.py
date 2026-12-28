@@ -102,3 +102,17 @@ def test_numbers_that_are_not_numbers_take_their_defaults(test_client):
 
         partner = Partner.query.filter_by(name="Typo").one()
         assert (partner.order, partner.media_id) == (0, None)
+
+
+def test_every_admin_screen_refuses_a_plain_account(test_client):
+    _sign_in(test_client, "every-partners@example.com", "user")
+    rules = [
+        rule
+        for rule in test_client.application.url_map.iter_rules()
+        if rule.rule.startswith("/admin/partners")
+    ]
+    assert len(rules) == 4
+    for rule in rules:
+        address = rule.rule.replace("<int:id>", "1")
+        for method in rule.methods - {"HEAD", "OPTIONS"}:
+            assert test_client.open(address, method=method).status_code == 403
