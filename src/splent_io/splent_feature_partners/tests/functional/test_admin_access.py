@@ -87,8 +87,8 @@ def test_a_stored_bad_link_points_nowhere(test_client):
     assert "javascript:" not in html
 
 
-def test_numbers_that_are_not_numbers_take_their_defaults(test_client):
-    """A position typed as "2a" or a logo id that is not one answered a 500."""
+def test_numbers_that_are_not_numbers_are_refused(test_client):
+    """A position typed as "2a" is said to be wrong and is still in its field."""
     _sign_in(test_client, "admin-order@example.com", "admin")
 
     response = test_client.post(
@@ -96,12 +96,12 @@ def test_numbers_that_are_not_numbers_take_their_defaults(test_client):
         data={"name": "Typo", "order": "2a", "media_id": "x", "active": "1"},
     )
 
-    assert response.status_code in (200, 302)
+    assert response.status_code == 400
+    assert 'value="2a"' in response.get_data(as_text=True)
     with test_client.application.app_context():
         from splent_io.splent_feature_partners.models import Partner
 
-        partner = Partner.query.filter_by(name="Typo").one()
-        assert (partner.order, partner.media_id) == (0, None)
+        assert Partner.query.count() == 0
 
 
 def test_every_admin_screen_refuses_a_plain_account(test_client):

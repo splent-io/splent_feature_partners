@@ -1,30 +1,13 @@
-from flask import (
-    flash,
-    redirect,
-    render_template,
-    request,
-    url_for,
-)
+from flask import render_template
+from flask_babel import gettext as _
 
 from splent_io.splent_feature_partners import partners_bp
+from splent_io.splent_feature_partners.models import Partner
+from splent_framework.admin import Panel
 from splent_framework.decorators.decorators import role_required
 from splent_framework.rich_text import is_safe_url
 from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.service_locator import service_proxy
-from splent_framework.utils.form_helpers import form_int
-from flask_babel import gettext as _
-
-
-# The link goes into the href of the public strip, so a javascript: or
-# data: address would run in the browser of whoever clicks a logo.
-BAD_LINK = (
-    "The link address must start with http://, https:// or mailto:, "
-    "or be a path on this site."
-)
-
-partners_service = service_proxy("PartnersService")
-
-admin = partners_bp.group("/admin/partners", role_required(*PANEL_ROLES))
 
 
 # =====================================================================
@@ -43,70 +26,48 @@ def _images():
     return [m for m in service_proxy("MediaService").list_recent() if m.is_image]
 
 
-def _form_to_data(form):
-    media_id = form_int(form, "media_id", default=None)
-    return {
-        "media_id": media_id,
-        "name": (form.get("name") or "").strip(),
-        "link": (form.get("link") or "").strip(),
-        "order": form_int(form, "order"),
-        "active": bool(form.get("active")),
-    }
+def _errors(data):
+    errors = []
+    if not data.get("name") and not data.get("media_id"):
+        errors.append(_("Give the partner a name or a logo."))
+    # The link goes into the href of the public strip, so a javascript: or
+    # data: address would run in the browser of whoever clicks a logo.
+    if not is_safe_url(data.get("link") or None):
+        errors.append(
+            _(
+                "The link address must start with http://, https:// or mailto:, "
+                "or be a path on this site."
+            )
+        )
+    return errors
+
+
+panel = Panel(
+    partners_bp,
+    Partner,
+    title="name",
+    required=False,
+    order=("order", "id"),
+    check=_errors,
+)
+admin = partners_bp.group("/admin/partners", role_required(*PANEL_ROLES))
 
 
 @admin.get("")
 def admin_index():
-    return render_template(
-        "partners/admin/list.html",
-        partners=partners_service.all_partners(),
-    )
+    return panel.index()
 
 
 @admin.route("/new", methods=["GET", "POST"])
 def admin_new():
-    if request.method == "POST":
-        data = _form_to_data(request.form)
-        if not data["name"] and not data["media_id"]:
-            flash(_("Give the partner a name or a logo."), "danger")
-            return redirect(url_for("partners.admin_new"))
-        if not is_safe_url(data["link"] or None):
-            flash(BAD_LINK, "danger")
-            return redirect(url_for("partners.admin_new"))
-        partner = partners_service.create(**data)
-        flash(f"Added {partner.name or 'partner'}.", "success")
-        return redirect(url_for("partners.admin_index"))
-    return render_template("partners/admin/form.html", partner=None, media=_images())
+    return panel.new(media=_images())
 
 
 @admin.route("/<int:id>/edit", methods=["GET", "POST"])
 def admin_edit(id):
-    partner = partners_service.get(id)
-    if partner is None:
-        from flask import abort
-
-        abort(404)
-    if request.method == "POST":
-        data = _form_to_data(request.form)
-        if not data["name"] and not data["media_id"]:
-            flash(_("Give the partner a name or a logo."), "danger")
-            return redirect(url_for("partners.admin_edit", id=id))
-        if not is_safe_url(data["link"] or None):
-            flash(BAD_LINK, "danger")
-            return redirect(url_for("partners.admin_edit", id=id))
-        partners_service.update(partner, **data)
-        flash(f"Updated {partner.name or 'partner'}.", "success")
-        return redirect(url_for("partners.admin_index"))
-    return render_template("partners/admin/form.html", partner=partner, media=_images())
+    return panel.edit(id, media=_images())
 
 
 @admin.post("/<int:id>/delete")
 def admin_delete(id):
-    partner = partners_service.get(id)
-    if partner is None:
-        from flask import abort
-
-        abort(404)
-    name = partner.name or "partner"
-    partners_service.delete(partner)
-    flash(f"Removed {name}.", "success")
-    return redirect(url_for("partners.admin_index"))
+    return panel.delete(id)
