@@ -1,8 +1,14 @@
 from splent_framework.db import db
 
 
+#: What an organisation is to the site, in the order the homepage shows them.
+SPONSOR, COLLABORATOR, PARTNER = "sponsor", "collaborator", "partner"
+KINDS = (SPONSOR, COLLABORATOR, PARTNER)
+
+
 class Partner(db.Model):
-    """A collaborating organisation shown in the homepage partners strip.
+    """An organisation shown on the homepage, a sponsor, a collaborator or
+    simply a partner (``kind``), each in a strip of its own.
 
     The logo comes from the media library (``media_id`` -> MediaItem); the
     feature only REFERENCES it, so logos are uploaded/managed in /admin/media.
@@ -21,6 +27,9 @@ class Partner(db.Model):
     )
     name = db.Column(db.String(255), default="")
     link = db.Column(db.String(512), default="")
+    kind = db.Column(
+        db.String(20), default=PARTNER, server_default=PARTNER, nullable=False
+    )
     order = db.Column(db.Integer, default=0, index=True)
     active = db.Column(db.Boolean, default=True, index=True)
 
@@ -29,6 +38,10 @@ class Partner(db.Model):
     @property
     def logo_url(self):
         return self.media.url if self.media else ""
+
+    @property
+    def is_collaborator(self):
+        return self.kind == COLLABORATOR
 
     def __repr__(self):
         return f"Partner<{self.id}>"

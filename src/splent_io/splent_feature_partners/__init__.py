@@ -26,6 +26,18 @@ def init_feature(app):
                 "label": "Section title",
             },
             {
+                "key": "sponsors_title",
+                "type": "text",
+                "default": "Sponsors",
+                "label": "Title of the sponsors",
+            },
+            {
+                "key": "collaborators_title",
+                "type": "text",
+                "default": "Collaborators",
+                "label": "Title of the collaborators",
+            },
+            {
                 "key": "scope",
                 "type": "select",
                 "default": "home",

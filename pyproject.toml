@@ -37,7 +37,7 @@ commands   = ["hello"]
 hooks      = ["home.section", "layout.authenticated_sidebar"]
 services   = ["PartnersService"]
 signals    = []
-translations = []
+translations = ["es"]
 docker     = []
 
 [tool.splent.contract.provides.commands_help]

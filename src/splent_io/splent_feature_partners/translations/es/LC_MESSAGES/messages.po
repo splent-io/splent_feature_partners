@@ -1,0 +1,107 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: splent_feature_partners\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Partners"
+msgstr "Entidades"
+
+msgid "Partner"
+msgstr "Entidad"
+
+msgid "Sponsor"
+msgstr "Patrocinador"
+
+msgid "Collaborator"
+msgstr "Colaborador"
+
+msgid "Sponsors"
+msgstr "Patrocinadores"
+
+msgid "Collaborators"
+msgstr "Colaboradores"
+
+msgid "Collaborating organisations"
+msgstr "Entidades colaboradoras"
+
+msgid "Edit partner"
+msgstr "Editar entidad"
+
+msgid "Add partner"
+msgstr "Añadir entidad"
+
+msgid "Back to partners"
+msgstr "Volver a las entidades"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Organisation name"
+msgstr "Nombre de la entidad"
+
+msgid "Shown as text until a logo is added."
+msgstr "Sale como texto mientras no tenga logotipo."
+
+msgid "Link address"
+msgstr "Dirección del enlace"
+
+msgid "Optional. The logo links to it."
+msgstr "Opcional. El logotipo enlaza a ella."
+
+msgid "Shown as"
+msgstr "Sale como"
+
+msgid "The homepage shows each kind under its own heading."
+msgstr "La portada muestra cada tipo bajo su propio título."
+
+msgid "Order"
+msgstr "Orden"
+
+msgid "Active"
+msgstr "Activo"
+
+msgid "Hidden"
+msgstr "Oculto"
+
+msgid "Logo"
+msgstr "Logotipo"
+
+msgid "Pick a logo from the media library. New logos are uploaded in Media."
+msgstr "Elige un logotipo de la biblioteca de medios. Los nuevos se suben en Medios."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+msgid "The organisations shown on the homepage."
+msgstr "Las entidades que salen en la portada."
+
+msgid "Actions"
+msgstr "Acciones"
+
+msgid "(unnamed)"
+msgstr "(sin nombre)"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "this partner"
+msgstr "esta entidad"
+
+msgid "No partners yet. Add the first organisation."
+msgstr "Todavía no hay entidades. Añade la primera."
+
+msgid "Give the partner a name or a logo."
+msgstr "Ponle a la entidad un nombre o un logotipo."
+
+msgid "Choose what the organisation is from the list."
+msgstr "Elige en la lista qué es la entidad."
+
+msgid "The link address must start with http://, https:// or mailto:, or be a path on this site."
+msgstr "La dirección del enlace debe empezar por http://, https:// o mailto:, o ser una ruta de este sitio."

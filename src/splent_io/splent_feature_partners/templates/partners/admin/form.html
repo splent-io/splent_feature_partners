@@ -1,14 +1,14 @@
 {% extends "base_template.html" %}
 {% from "media/_picker.html" import media_picker %}
 
-{% block title %}{{ 'Edit partner' if partner else 'Add partner' }}{% endblock %}
+{% block title %}{{ _('Edit partner') if partner else _('Add partner') }}{% endblock %}
 
 {% block content %}
 {#- After a refusal the form shows what was typed. #}
 {%- set values = submitted or partner %}
 <div class="d-flex flex-column align-items-start gap-2 mb-4">
-    <h1 class="h3 mb-0">{{ 'Edit partner' if partner else 'Add partner' }}</h1>
-    <a href="{{ url_for('partners.admin_index') }}" class="btn btn-outline-secondary">← Back to partners</a>
+    <h1 class="h3 mb-0">{{ _('Edit partner') if partner else _('Add partner') }}</h1>
+    <a href="{{ url_for('partners.admin_index') }}" class="btn btn-outline-secondary">← {{ _('Back to partners') }}</a>
 </div>
 
 {{ flashes() }}
@@ -18,35 +18,44 @@
     <div class="card-body">
         <div class="row g-3">
             <div class="col-md-6">
-                <label class="form-label">Name *</label>
-                <input name="name" class="form-control" value="{{ values.name if values else '' }}" placeholder="Organisation name">
-                <div class="form-text">Shown as a wordmark until a logo is added.</div>
+                <label class="form-label" for="name">{{ _('Name') }} *</label>
+                <input id="name" name="name" class="form-control" value="{{ values.name if values else '' }}" placeholder="{{ _('Organisation name') }}">
+                <div class="form-text">{{ _('Shown as text until a logo is added.') }}</div>
             </div>
             <div class="col-md-6">
-                <label class="form-label">Link URL</label>
-                <input name="link" type="url" class="form-control" value="{{ values.link if values else '' }}" placeholder="https://example.org">
-                <div class="form-text">Optional. Wraps the logo in a link when set.</div>
+                <label class="form-label" for="link">{{ _('Link address') }}</label>
+                <input id="link" name="link" type="url" class="form-control" value="{{ values.link if values else '' }}" placeholder="https://example.org">
+                <div class="form-text">{{ _('Optional. The logo links to it.') }}</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="kind">{{ _('Shown as') }}</label>
+                <select id="kind" name="kind" class="form-select">
+                    {% for kind, label in (('partner', _('Partner')), ('sponsor', _('Sponsor')), ('collaborator', _('Collaborator'))) %}
+                    <option value="{{ kind }}"{% if (values.kind if values else 'partner') == kind %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <div class="form-text">{{ _('The homepage shows each kind under its own heading.') }}</div>
             </div>
             <div class="col-md-3">
-                <label class="form-label">Order</label>
-                <input name="order" type="number" class="form-control" value="{{ values.order if values else 0 }}">
+                <label class="form-label" for="order">{{ _('Order') }}</label>
+                <input id="order" name="order" type="number" class="form-control" value="{{ values.order if values else 0 }}">
             </div>
             <div class="col-md-3 d-flex align-items-end">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" name="active" id="active" {{ 'checked' if (values.active if values else True) else '' }}>
-                    <label class="form-check-label" for="active">Active</label>
+                    <label class="form-check-label" for="active">{{ _('Active') }}</label>
                 </div>
             </div>
             <div class="col-12">
-                <label class="form-label">Logo</label>
+                <span class="form-label d-block">{{ _('Logo') }}</span>
                 {{ media_picker("media_id", values.media_id if values else None, media, value_attr="id") }}
-                <div class="form-text">Pick a logo from the media library. Upload new logos in /admin/media.</div>
+                <div class="form-text">{{ _('Pick a logo from the media library. New logos are uploaded in Media.') }}</div>
             </div>
         </div>
     </div>
     <div class="card-footer text-end">
-        <a href="{{ url_for('partners.admin_index') }}" class="btn btn-link text-muted">Cancel</a>
-        <button class="btn btn-primary" type="submit">{{ 'Save changes' if partner else 'Add partner' }}</button>
+        <a href="{{ url_for('partners.admin_index') }}" class="btn btn-link text-muted">{{ _('Cancel') }}</a>
+        <button class="btn btn-primary" type="submit">{{ _('Save changes') if partner else _('Add partner') }}</button>
     </div>
 </form>
 {% endblock %}

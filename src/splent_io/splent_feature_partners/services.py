@@ -1,4 +1,4 @@
-from splent_io.splent_feature_partners.models import Partner
+from splent_io.splent_feature_partners.models import KINDS, Partner
 from splent_io.splent_feature_partners.repositories import PartnersRepository
 from splent_framework.db import db
 from splent_framework.services.BaseService import BaseService
@@ -24,6 +24,13 @@ class PartnersService(BaseService):
             .all()
         )
         return [p for p in partners if p.media is not None or (p.name or "").strip()]
+
+    def active_by_kind(self):
+        """``{kind: [partners]}`` of the active ones, sponsors first, without
+        the kinds nobody is."""
+        partners = self.active_partners()
+        found = {kind: [p for p in partners if p.kind == kind] for kind in KINDS}
+        return {kind: group for kind, group in found.items() if group}
 
     def all_partners(self):
         return Partner.query.order_by(Partner.order.asc(), Partner.id.asc()).all()

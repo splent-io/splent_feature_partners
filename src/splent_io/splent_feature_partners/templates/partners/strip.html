@@ -1,13 +1,14 @@
-{# Public partners strip. Rendered by the home.section hook with:
+{# Public partners strip. Rendered by the home.section hook, once for each
+   kind that has somebody in it, with:
      partners : active partners (each has .logo_url, .name, .link)
-     cfg      : get_config("partners") -> title / scope / grayscale
+     cfg      : get_config("partners") -> title (of this kind) / scope / grayscale
    A partner without a logo renders its name as a wordmark.
    Renders nothing when there are no active partners. #}
 {% if partners %}
 <section class="partners-strip{{ ' partners-strip--grayscale' if cfg.grayscale in (true, '1', 1, 'true') else '' }}">
     <div class="container">
         {% if cfg.title %}
-        <h2 class="partners-strip__title">{{ cfg.title }}</h2>
+        <h2 class="partners-strip__title">{{ _(cfg.title) }}</h2>
         {% endif %}
         <div class="partners-strip__row">
             {% for p in partners %}

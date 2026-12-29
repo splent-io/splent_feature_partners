@@ -2,7 +2,7 @@ from flask import render_template
 from flask_babel import gettext as _
 
 from splent_io.splent_feature_partners import partners_bp
-from splent_io.splent_feature_partners.models import Partner
+from splent_io.splent_feature_partners.models import KINDS, Partner
 from splent_framework.admin import Panel
 from splent_framework.decorators.decorators import role_required
 from splent_framework.rich_text import is_safe_url
@@ -30,6 +30,8 @@ def _errors(data):
     errors = []
     if not data.get("name") and not data.get("media_id"):
         errors.append(_("Give the partner a name or a logo."))
+    if data.get("kind", KINDS[0]) not in KINDS:
+        errors.append(_("Choose what the organisation is from the list."))
     # The link goes into the href of the public strip, so a javascript: or
     # data: address would run in the browser of whoever clicks a logo.
     if not is_safe_url(data.get("link") or None):

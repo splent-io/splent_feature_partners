@@ -1,14 +1,14 @@
 {% extends "base_template.html" %}
 
-{% block title %}Partners{% endblock %}
+{% block title %}{{ _('Partners') }}{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-column align-items-start gap-2 mb-4">
     <div>
-        <h1 class="h3 mb-0">Partners</h1>
-        <p class="text-muted mb-0">Collaborating organisations shown on the homepage strip.</p>
+        <h1 class="h3 mb-0">{{ _('Partners') }}</h1>
+        <p class="text-muted mb-0">{{ _('The organisations shown on the homepage.') }}</p>
     </div>
-    <a href="{{ url_for('partners.admin_new') }}" class="btn btn-primary">+ Add partner</a>
+    <a href="{{ url_for('partners.admin_new') }}" class="btn btn-primary">+ {{ _('Add partner') }}</a>
 </div>
 
 {{ flashes() }}
@@ -18,11 +18,12 @@
         <table class="table table-hover align-middle mb-0">
             <thead>
                 <tr>
-                    <th style="width:64px">Logo</th>
-                    <th>Name</th>
-                    <th style="width:90px" class="text-center">Active</th>
-                    <th style="width:80px" class="text-center">Order</th>
-                    <th style="width:150px" class="text-end">Actions</th>
+                    <th style="width:64px">{{ _('Logo') }}</th>
+                    <th>{{ _('Name') }}</th>
+                    <th>{{ _('Shown as') }}</th>
+                    <th style="width:90px" class="text-center">{{ _('Active') }}</th>
+                    <th style="width:80px" class="text-center">{{ _('Order') }}</th>
+                    <th style="width:150px" class="text-end">{{ _('Actions') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -36,25 +37,26 @@
                         {% endif %}
                     </td>
                     <td>
-                        <strong>{{ p.name or '(unnamed)' }}</strong>
+                        <strong>{{ p.name or _('(unnamed)') }}</strong>
                         {% if p.link %}<div class="text-muted small">{% if p.link | safe_url %}<a href="{{ p.link }}" target="_blank" rel="noopener">{{ p.link }}</a>{% else %}{{ p.link }}{% endif %}</div>{% endif %}
                     </td>
+                    <td>{{ {'sponsor': _('Sponsor'), 'collaborator': _('Collaborator')}.get(p.kind, _('Partner')) }}</td>
                     <td class="text-center">
                         {% if p.active %}
-                        <span class="badge bg-success">Active</span>
+                        <span class="badge bg-success">{{ _('Active') }}</span>
                         {% else %}
-                        <span class="badge bg-secondary">Hidden</span>
+                        <span class="badge bg-secondary">{{ _('Hidden') }}</span>
                         {% endif %}
                     </td>
                     <td class="text-center">{{ p.order }}</td>
                     <td class="text-end">
-                        <a href="{{ url_for('partners.admin_edit', id=p.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
-                        {{ delete_button(url_for('partners.admin_delete', id=p.id), p.name or 'this partner') }}
+                        <a href="{{ url_for('partners.admin_edit', id=p.id) }}" class="btn btn-sm btn-outline-primary">{{ _('Edit') }}</a>
+                        {{ delete_button(url_for('partners.admin_delete', id=p.id), p.name or _('this partner')) }}
                     </td>
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="5" class="text-center text-muted py-4">No partners yet. Add your first collaborating organisation.</td>
+                    <td colspan="6" class="text-center text-muted py-4">{{ _('No partners yet. Add the first organisation.') }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
