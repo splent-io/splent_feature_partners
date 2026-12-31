@@ -18,12 +18,11 @@ class PartnersService(BaseService):
         confirmed the day before the event appears the same day. Only
         nameless AND logoless rows are skipped, having nothing to show.
         """
-        partners = (
-            Partner.query.filter_by(active=True)
-            .order_by(Partner.order.asc(), Partner.id.asc())
-            .all()
-        )
-        return [p for p in partners if p.media is not None or (p.name or "").strip()]
+        return [
+            partner
+            for partner in self.repository.active_in_order()
+            if partner.media is not None or (partner.name or "").strip()
+        ]
 
     def active_by_kind(self):
         """``{kind: [partners]}`` of the active ones, sponsors first, without
@@ -33,10 +32,10 @@ class PartnersService(BaseService):
         return {kind: group for kind, group in found.items() if group}
 
     def all_partners(self):
-        return Partner.query.order_by(Partner.order.asc(), Partner.id.asc()).all()
+        return self.repository.in_order()
 
     def get(self, partner_id):
-        return Partner.query.get(partner_id)
+        return self.repository.get_by_id(partner_id)
 
     def create(self, **data):
         partner = Partner(**data)
